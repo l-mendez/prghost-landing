@@ -96,7 +96,84 @@ function AnimatedBackground() {
 
 // ─── Section placeholders (filled in subsequent tasks) ───────────────────────
 
-function Navbar() { return null }
+function Navbar() {
+  const [copied, setCopied] = useState(false)
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText('npm i -g prghost')
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  return (
+    <motion.nav
+      initial={{ y: -20, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.5, ease: 'easeOut' }}
+      className="sticky top-0 z-50 backdrop-blur-md"
+      style={{
+        backgroundColor: 'rgba(4,7,15,0.8)',
+        borderBottom: '1px solid rgba(255,255,255,0.06)',
+      }}
+    >
+      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        {/* Logo + wordmark */}
+        <div className="flex items-center gap-2.5">
+          <GhostLogo size={36} />
+          <span className="font-semibold text-[#F8FAFC] text-lg tracking-tight">PR Ghost</span>
+        </div>
+
+        {/* Right side */}
+        <div className="flex items-center gap-4">
+          <a
+            href="https://github.com/l-mendez/prghost"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 text-[#64748B] hover:text-[#F8FAFC] transition-colors text-sm"
+          >
+            <GitFork size={16} />
+            <span>GitHub</span>
+          </a>
+
+          <button
+            onClick={handleCopy}
+            className="flex items-center px-3 py-1.5 rounded-full font-mono text-sm cursor-pointer select-none"
+            style={{
+              backgroundColor: '#0D1424',
+              border: '1px solid rgba(59,130,246,0.4)',
+            }}
+          >
+            <AnimatePresence mode="wait">
+              {copied ? (
+                <motion.span
+                  key="copied"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.15 }}
+                  className="text-green-400"
+                >
+                  Copied ✓
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="cmd"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.15 }}
+                  style={{ color: '#60A5FA' }}
+                >
+                  npm i -g prghost
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </button>
+        </div>
+      </div>
+    </motion.nav>
+  )
+}
 function Hero() { return null }
 function UseCases() { return null }
 function HowItWorks() { return null }
