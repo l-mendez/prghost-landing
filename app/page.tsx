@@ -677,7 +677,107 @@ function UseCases() {
     </section>
   )
 }
-function HowItWorks() { return null }
+function HowItWorks() {
+  const lineRef = useRef(null)
+  const isLineInView = useInView(lineRef, { once: true, margin: '-80px' })
+  const lineControls = useAnimation()
+
+  useEffect(() => {
+    if (isLineInView) lineControls.start({ scaleX: 1 })
+  }, [isLineInView, lineControls])
+
+  const steps = [
+    {
+      num: '01',
+      icon: <GitBranch size={24} />,
+      title: 'Diff analysis',
+      desc: "Reads the raw diff and categorizes every changed file by type: page, component, style, API route.",
+    },
+    {
+      num: '02',
+      icon: <Map size={24} />,
+      title: 'UX mapping',
+      desc: "Claude identifies which routes and UI components are affected and what changed from a user's perspective.",
+    },
+    {
+      num: '03',
+      icon: <Globe size={24} />,
+      title: 'Browser recon',
+      desc: 'A headless browser visits affected routes, discovers interactive elements, and logs its findings.',
+    },
+    {
+      num: '04',
+      icon: <Video size={24} />,
+      title: 'Record',
+      desc: 'Playwright records the walkthrough script with smooth cursor movement. ffmpeg burns in annotations.',
+    },
+  ]
+
+  return (
+    <section className="py-32 px-6">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <motion.div
+          className="text-center mb-20"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-80px' }}
+          variants={stagger}
+        >
+          <motion.p variants={fadeInUp} className="text-xs font-semibold tracking-widest text-slate-500 uppercase mb-3">
+            Under the hood
+          </motion.p>
+          <motion.h2
+            variants={fadeInUp}
+            className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white via-blue-200 to-blue-400 bg-clip-text text-transparent"
+          >
+            Four steps, zero config
+          </motion.h2>
+        </motion.div>
+
+        {/* Stepper */}
+        <div className="relative" ref={lineRef}>
+          {/* Connecting line */}
+          <div className="hidden md:block absolute top-[40px] left-[12.5%] right-[12.5%] h-px bg-slate-800 overflow-hidden">
+            <motion.div
+              className="h-full bg-blue-500/50 origin-left"
+              initial={{ scaleX: 0 }}
+              animate={lineControls}
+              transition={{ duration: 1, ease: 'easeInOut' }}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-10 md:gap-6 relative">
+            {steps.map((step, i) => (
+              <motion.div
+                key={i}
+                className="flex flex-col items-center text-center"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ delay: 1 + i * 0.15, duration: 0.5, ease: 'easeOut' }}
+              >
+                {/* Icon */}
+                <div className="text-blue-400 mb-4">{step.icon}</div>
+
+                {/* Number circle */}
+                <div
+                  className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-blue-400 mb-5 bg-[#04070F] z-10 relative"
+                  style={{ border: '2px solid #3B82F6' }}
+                >
+                  {step.num}
+                </div>
+
+                <h3 className="font-semibold text-white mb-2">{step.title}</h3>
+                <p className="text-slate-400 text-sm leading-relaxed">{step.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
 function FeatureGrid() { return null }
 function GetStarted() { return null }
 function Footer() { return null }
