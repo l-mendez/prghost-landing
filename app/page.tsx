@@ -778,9 +778,286 @@ function HowItWorks() {
     </section>
   )
 }
-function FeatureGrid() { return null }
-function GetStarted() { return null }
-function Footer() { return null }
+function FeatureGrid() {
+  const features = [
+    {
+      icon: <Key size={22} />,
+      color: '#3B82F6',
+      title: 'No API key',
+      desc: 'Uses your existing Claude Code session.',
+    },
+    {
+      icon: <Lock size={22} />,
+      color: '#6366F1',
+      title: 'Auth-aware',
+      desc: 'Configure login steps in .prghostrc.json. Protected routes work.',
+    },
+    {
+      icon: <Layers size={22} />,
+      color: '#8B5CF6',
+      title: 'Any stack',
+      desc: 'Next.js, Remix, Vue, Rails. If it has a URL, it works.',
+    },
+    {
+      icon: <Sliders size={22} />,
+      color: '#3B82F6',
+      title: 'Editable scripts',
+      desc: 'Review and tweak the generated script before recording.',
+    },
+    {
+      icon: <MessageSquare size={22} />,
+      color: '#6366F1',
+      title: 'Annotation overlays',
+      desc: 'Step annotations burned into the video via ffmpeg.',
+    },
+    {
+      icon: <Target size={22} />,
+      color: '#8B5CF6',
+      title: 'Resilient selectors',
+      desc: 'Falls back to .first() on ambiguous selectors. No hanging.',
+    },
+  ]
+
+  return (
+    <section className="py-32 px-6">
+      <div className="max-w-6xl mx-auto">
+        <motion.div
+          className="text-center mb-16"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-80px' }}
+          variants={stagger}
+        >
+          <motion.h2
+            variants={fadeInUp}
+            className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white via-blue-200 to-blue-400 bg-clip-text text-transparent"
+          >
+            Built for real teams
+          </motion.h2>
+        </motion.div>
+
+        <motion.div
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-80px' }}
+          variants={stagger}
+        >
+          {features.map((feat, i) => (
+            <motion.div
+              key={i}
+              variants={fadeInUp}
+              whileHover={{ y: -4, scale: 1.01 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              className="rounded-2xl p-6"
+              style={{
+                backgroundColor: '#0D1424',
+                border: '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center mb-4"
+                style={{ backgroundColor: `${feat.color}20`, color: feat.color }}
+              >
+                {feat.icon}
+              </div>
+              <h3 className="font-semibold text-white mb-1.5">{feat.title}</h3>
+              <p className="text-slate-400 text-sm leading-relaxed">{feat.desc}</p>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  )
+}
+
+function CopyBlock({ code, label }: { code: string; label?: string }) {
+  const [copied, setCopied] = useState(false)
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(code)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  return (
+    <div
+      className="rounded-xl p-4 font-mono text-sm relative group"
+      style={{ backgroundColor: '#070d1a', border: '1px solid rgba(59,130,246,0.2)' }}
+    >
+      {label && <p className="text-slate-500 text-xs mb-2">{label}</p>}
+      <pre className="text-slate-200 whitespace-pre-wrap break-all">{code}</pre>
+      <button
+        onClick={handleCopy}
+        className="absolute top-3 right-3 p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+        style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}
+        title="Copy"
+      >
+        <AnimatePresence mode="wait">
+          {copied ? (
+            <motion.span
+              key="check"
+              initial={{ scale: 0.5, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.5, opacity: 0 }}
+              className="block text-green-400"
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M2 7l4 4 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </motion.span>
+          ) : (
+            <motion.span
+              key="copy"
+              initial={{ scale: 0.5, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.5, opacity: 0 }}
+              className="block text-slate-400"
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <rect x="4" y="4" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.5"/>
+                <path d="M2 10V3a1 1 0 011-1h7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+              </svg>
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </button>
+    </div>
+  )
+}
+
+function GetStarted() {
+  const steps = [
+    {
+      num: '1',
+      code: 'npm install -g prghost',
+    },
+    {
+      num: '2',
+      label: '# Add .prghostrc.json to your project',
+      code: '{ "ai": { "provider": "claude-code" } }',
+    },
+    {
+      num: '3',
+      code: 'prg run --pr 42 --repo your/repo --base-url http://localhost:3000',
+    },
+  ]
+
+  return (
+    <section id="get-started" className="py-32 px-6">
+      <div className="max-w-2xl mx-auto">
+        <motion.div
+          className="flex flex-col items-center text-center gap-8"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-80px' }}
+          variants={stagger}
+        >
+          {/* Ghost logo */}
+          <motion.div variants={fadeInUp}>
+            <GhostLogo size={72} float />
+          </motion.div>
+
+          <motion.h2
+            variants={fadeInUp}
+            className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white via-blue-200 to-blue-400 bg-clip-text text-transparent"
+          >
+            Start in 60 seconds
+          </motion.h2>
+        </motion.div>
+
+        {/* Steps */}
+        <div className="mt-12 space-y-5">
+          {steps.map((step, i) => (
+            <motion.div
+              key={i}
+              className="flex gap-4 items-start"
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ delay: i * 0.15, duration: 0.5, ease: 'easeOut' }}
+            >
+              <div
+                className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-blue-400 shrink-0 mt-1"
+                style={{ border: '2px solid #3B82F6', backgroundColor: '#04070F' }}
+              >
+                {step.num}
+              </div>
+              <div className="flex-1">
+                <CopyBlock code={step.code} label={step.label} />
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* CTAs */}
+        <motion.div
+          className="flex items-center gap-4 justify-center mt-10 flex-wrap"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ delay: 0.5, duration: 0.5 }}
+        >
+          <motion.a
+            href="https://github.com/l-mendez/prghost"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-6 py-3 rounded-xl font-semibold text-white"
+            style={{ border: '1px solid rgba(255,255,255,0.3)' }}
+            whileHover={{ backgroundColor: 'rgba(255,255,255,0.05)' }}
+            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+          >
+            View on GitHub
+          </motion.a>
+          <motion.a
+            href="#"
+            className="px-6 py-3 rounded-xl font-semibold text-white bg-blue-500"
+            whileHover={{ scale: 1.03, boxShadow: '0 0 30px rgba(59,130,246,0.4)' }}
+            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+          >
+            Read the Docs
+          </motion.a>
+        </motion.div>
+
+        <motion.p
+          className="text-center text-slate-500 text-sm mt-6"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.7 }}
+        >
+          Requires Claude Code ≥ 2.0 to be installed and authenticated.
+        </motion.p>
+      </div>
+    </section>
+  )
+}
+
+function Footer() {
+  return (
+    <footer
+      className="py-8 px-6"
+      style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
+    >
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+        {/* Logo + wordmark */}
+        <div className="flex items-center gap-2">
+          <GhostLogo size={24} />
+          <span className="font-semibold text-[#F8FAFC] text-sm">PR Ghost</span>
+        </div>
+
+        {/* Copyright */}
+        <p className="text-slate-500 text-sm">© 2026 PR Ghost</p>
+
+        {/* Built with */}
+        <div className="flex items-center gap-1.5 text-slate-500 text-sm">
+          <span>Built with Claude Code</span>
+          <Sparkles size={14} className="text-blue-400" />
+        </div>
+      </div>
+    </footer>
+  )
+}
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
