@@ -100,7 +100,7 @@ function Navbar() {
   const [copied, setCopied] = useState(false)
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText('npm i -g prghost')
+    await navigator.clipboard.writeText('npm i -g prghost-cli')
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
@@ -164,7 +164,7 @@ function Navbar() {
                   transition={{ duration: 0.15 }}
                   style={{ color: '#60A5FA' }}
                 >
-                  npm i -g prghost
+                  npm i -g prghost-cli
                 </motion.span>
               )}
             </AnimatePresence>
@@ -930,7 +930,7 @@ function GetStarted() {
   const steps = [
     {
       num: '1',
-      code: 'npm install -g prghost',
+      code: 'npm install -g prghost-cli',
     },
     {
       num: '2',
