@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, useId } from 'react'
+import React, { useState, useEffect, useRef, useId } from 'react'
 import { motion, AnimatePresence, useInView, useAnimation, type Variants } from 'framer-motion'
 import {
   GitFork,
@@ -390,7 +390,293 @@ function Hero() {
     </section>
   )
 }
-function UseCases() { return null }
+function MiniTerminal({ lines }: { lines: string[] }) {
+  const ref = useRef(null)
+  const isInView = useInView(ref, { once: true, margin: '-80px' })
+  const [visibleCount, setVisibleCount] = useState(0)
+
+  useEffect(() => {
+    if (!isInView) return
+    if (visibleCount >= lines.length) return
+    const t = setTimeout(() => setVisibleCount((v) => v + 1), 350)
+    return () => clearTimeout(t)
+  }, [isInView, visibleCount, lines.length])
+
+  return (
+    <div
+      ref={ref}
+      className="rounded-xl p-4 font-mono text-xs mt-4 flex-1"
+      style={{ backgroundColor: '#070d1a', border: '1px solid rgba(59,130,246,0.15)' }}
+    >
+      <div className="flex gap-1 mb-3">
+        <div className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
+        <div className="w-2.5 h-2.5 rounded-full bg-yellow-400/70" />
+        <div className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
+      </div>
+      <div className="space-y-0.5">
+        {lines.slice(0, visibleCount).map((line, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
+            className="leading-5"
+          >
+            {line.startsWith('$') ? (
+              <span style={{ color: '#60A5FA' }}>{line}</span>
+            ) : line.trim() === '' ? (
+              <span className="block h-2" />
+            ) : (
+              <span className="text-slate-400">{line}</span>
+            )}
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function YamlBlock() {
+  const ref = useRef(null)
+  const isInView = useInView(ref, { once: true, margin: '-80px' })
+  const [visibleCount, setVisibleCount] = useState(0)
+
+  const lines: React.ReactNode[] = [
+    <React.Fragment key={0}><span style={{ color: '#6366F1' }}>name</span><span className="text-slate-400">: </span><span style={{ color: '#4ADE80' }}>PR Walkthrough</span></React.Fragment>,
+    <React.Fragment key={1}><span style={{ color: '#6366F1' }}>on</span><span className="text-slate-400">: [</span><span style={{ color: '#4ADE80' }}>pull_request</span><span className="text-slate-400">]</span></React.Fragment>,
+    <span key={2} className="block h-2" />,
+    <React.Fragment key={3}><span style={{ color: '#6366F1' }}>jobs</span><span className="text-slate-400">:</span></React.Fragment>,
+    <React.Fragment key={4}><span className="text-slate-400">{'  '}</span><span style={{ color: '#6366F1' }}>walkthrough</span><span className="text-slate-400">:</span></React.Fragment>,
+    <React.Fragment key={5}><span className="text-slate-400">{'    '}</span><span style={{ color: '#6366F1' }}>runs-on</span><span className="text-slate-400">: </span><span style={{ color: '#4ADE80' }}>ubuntu-latest</span></React.Fragment>,
+    <React.Fragment key={6}><span className="text-slate-400">{'    '}</span><span style={{ color: '#6366F1' }}>steps</span><span className="text-slate-400">:</span></React.Fragment>,
+    <React.Fragment key={7}><span className="text-slate-400">{'      - '}</span><span style={{ color: '#6366F1' }}>uses</span><span className="text-slate-400">: </span><span style={{ color: '#4ADE80' }}>actions/checkout@v4</span></React.Fragment>,
+    <React.Fragment key={8}><span className="text-slate-400">{'      - '}</span><span style={{ color: '#6366F1' }}>name</span><span className="text-slate-400">: </span><span style={{ color: '#4ADE80' }}>Generate walkthrough</span></React.Fragment>,
+    <React.Fragment key={9}><span className="text-slate-400">{'        '}</span><span style={{ color: '#6366F1' }}>uses</span><span className="text-slate-400">: </span><span style={{ color: '#4ADE80' }}>l-mendez/prghost-action@v1</span></React.Fragment>,
+    <React.Fragment key={10}><span className="text-slate-400">{'        '}</span><span style={{ color: '#6366F1' }}>with</span><span className="text-slate-400">:</span></React.Fragment>,
+    <React.Fragment key={11}><span className="text-slate-400">{'          '}</span><span style={{ color: '#6366F1' }}>pr</span><span className="text-slate-400">: </span><span style={{ color: '#F59E0B' }}>{`\${{ github.event.pull_request.number }}`}</span></React.Fragment>,
+    <React.Fragment key={12}><span className="text-slate-400">{'          '}</span><span style={{ color: '#6366F1' }}>repo</span><span className="text-slate-400">: </span><span style={{ color: '#F59E0B' }}>{`\${{ github.repository }}`}</span></React.Fragment>,
+    <React.Fragment key={13}><span className="text-slate-400">{'          '}</span><span style={{ color: '#6366F1' }}>base-url</span><span className="text-slate-400">: </span><span style={{ color: '#4ADE80' }}>https://preview.acme.dev</span></React.Fragment>,
+  ]
+
+  useEffect(() => {
+    if (!isInView) return
+    if (visibleCount >= lines.length) return
+    const t = setTimeout(() => setVisibleCount((v) => v + 1), 120)
+    return () => clearTimeout(t)
+  }, [isInView, visibleCount, lines.length])
+
+  return (
+    <div
+      ref={ref}
+      className="rounded-xl p-4 font-mono text-xs mt-4 flex-1"
+      style={{ backgroundColor: '#070d1a', border: '1px solid rgba(99,102,241,0.15)' }}
+    >
+      <div className="flex gap-1 mb-3">
+        <div className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
+        <div className="w-2.5 h-2.5 rounded-full bg-yellow-400/70" />
+        <div className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
+      </div>
+      <div className="space-y-0.5 leading-5">
+        {lines.slice(0, visibleCount).map((line, i) => (
+          <motion.div key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.1 }}>
+            {line}
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function SkillBlock() {
+  const ref = useRef(null)
+  const isInView = useInView(ref, { once: true, margin: '-80px' })
+  const [phase, setPhase] = useState(0)
+
+  const jsonLines: React.ReactNode[] = [
+    <span key={0} className="text-slate-400">{'{'}</span>,
+    <React.Fragment key={1}><span className="text-slate-400">{'  '}</span><span style={{ color: '#6366F1' }}>&quot;name&quot;</span><span className="text-slate-400">: </span><span style={{ color: '#4ADE80' }}>&quot;pr-walkthrough&quot;</span><span className="text-slate-400">,</span></React.Fragment>,
+    <React.Fragment key={2}><span className="text-slate-400">{'  '}</span><span style={{ color: '#6366F1' }}>&quot;description&quot;</span><span className="text-slate-400">: </span><span style={{ color: '#4ADE80' }}>&quot;Generate a video walkthrough for a PR&quot;</span><span className="text-slate-400">,</span></React.Fragment>,
+    <React.Fragment key={3}><span className="text-slate-400">{'  '}</span><span style={{ color: '#6366F1' }}>&quot;command&quot;</span><span className="text-slate-400">: </span><span style={{ color: '#4ADE80' }}>{'"prg run --pr {{pr}} --repo {{repo}}"'}</span></React.Fragment>,
+    <span key={4} className="text-slate-400">{'}'}</span>,
+  ]
+
+  const convoLines: React.ReactNode[] = [
+    <React.Fragment key={0}><span className="text-slate-500">You: </span><span className="text-slate-300">Review PR #84 and create a walkthrough</span></React.Fragment>,
+    <span key={1} className="block h-2" />,
+    <React.Fragment key={2}><span style={{ color: '#60A5FA' }}>Claude: </span><span className="text-slate-300">{"I'll analyze the changes and generate a walkthrough video..."}</span></React.Fragment>,
+    <React.Fragment key={3}><span className="text-slate-500">{'       '}</span><span style={{ color: '#8B5CF6' }}>Using pr-walkthrough skill →</span></React.Fragment>,
+    <React.Fragment key={4}><span className="text-slate-500">{'       '}</span><span style={{ color: '#4ADE80' }}>✔ Video saved to pr-84-walkthrough.mp4</span></React.Fragment>,
+  ]
+
+  useEffect(() => {
+    if (!isInView) return
+    if (phase >= jsonLines.length + convoLines.length + 1) return
+    const t = setTimeout(() => setPhase((v) => v + 1), phase < jsonLines.length ? 150 : 300)
+    return () => clearTimeout(t)
+  }, [isInView, phase, jsonLines.length, convoLines.length])
+
+  const jsonVisible = Math.min(phase, jsonLines.length)
+  const convoVisible = Math.max(0, phase - jsonLines.length - 1)
+
+  return (
+    <div
+      ref={ref}
+      className="rounded-xl p-4 font-mono text-xs mt-4 flex-1"
+      style={{ backgroundColor: '#070d1a', border: '1px solid rgba(139,92,246,0.15)' }}
+    >
+      <div className="flex gap-1 mb-3">
+        <div className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
+        <div className="w-2.5 h-2.5 rounded-full bg-yellow-400/70" />
+        <div className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
+      </div>
+      <div className="space-y-0.5 leading-5">
+        {jsonLines.slice(0, jsonVisible).map((line, i) => (
+          <motion.div key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.1 }}>
+            {line}
+          </motion.div>
+        ))}
+        {phase > jsonLines.length && (
+          <div className="border-t border-slate-700/50 my-2" />
+        )}
+        {convoLines.slice(0, convoVisible).map((line, i) => (
+          <motion.div key={`c${i}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.1 }}>
+            {line}
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function UseCases() {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
+
+  const cards = [
+    {
+      accent: '#3B82F6',
+      icon: <Terminal size={22} />,
+      badgeBg: 'rgba(59,130,246,0.15)',
+      title: 'CLI — Run it yourself',
+      desc: 'Point PR Ghost at any branch or PR. One command generates the full video. Works with any dev server.',
+      demo: (
+        <MiniTerminal
+          lines={[
+            '$ prg run \\',
+            '    --pr 84 \\',
+            '    --repo acme/web \\',
+            '    --base-url http://localhost:3000 \\',
+            '    --output demo.mp4',
+          ]}
+        />
+      ),
+      tags: ['CLI', 'Any stack', 'Local'],
+    },
+    {
+      accent: '#6366F1',
+      icon: <GitPullRequest size={22} />,
+      badgeBg: 'rgba(99,102,241,0.15)',
+      title: 'GitHub Actions — On every PR',
+      desc: 'Drop a workflow file in your repo. PR Ghost runs on every pull request and posts the video as a comment.',
+      demo: <YamlBlock />,
+      tags: ['GitHub Actions', 'Auto-post', 'Preview URLs'],
+    },
+    {
+      accent: '#8B5CF6',
+      icon: <GhostLogo size={22} />,
+      badgeBg: 'rgba(139,92,246,0.15)',
+      title: 'Claude Code Skill — Let your agent use it',
+      desc: 'Register PR Ghost as a skill in your Claude Code setup. Your coding agent can now generate walkthrough videos on demand, mid-task.',
+      demo: <SkillBlock />,
+      tags: ['Claude Code', 'Agent', 'Skill'],
+    },
+  ]
+
+  return (
+    <section className="py-32 px-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <motion.div
+          className="text-center mb-16"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-80px' }}
+          variants={stagger}
+        >
+          <motion.p variants={fadeInUp} className="text-xs font-semibold tracking-widest text-slate-500 uppercase mb-3">
+            Use Cases
+          </motion.p>
+          <motion.h2
+            variants={fadeInUp}
+            className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white via-blue-200 to-blue-400 bg-clip-text text-transparent mb-4"
+          >
+            One tool, three workflows
+          </motion.h2>
+          <motion.p variants={fadeInUp} className="text-slate-400 max-w-xl mx-auto">
+            Whether you&apos;re in the terminal, a CI pipeline, or building an agent — PR Ghost fits in.
+          </motion.p>
+        </motion.div>
+
+        {/* Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {cards.map((card, i) => (
+            <motion.div
+              key={i}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-80px' }}
+              variants={fadeInUp}
+              onHoverStart={() => setHoveredIdx(i)}
+              onHoverEnd={() => setHoveredIdx(null)}
+              animate={{
+                opacity: hoveredIdx !== null && hoveredIdx !== i ? 0.7 : 1,
+                scale: hoveredIdx === i ? 1.02 : 1,
+                y: hoveredIdx === i ? -4 : 0,
+                boxShadow:
+                  hoveredIdx === i
+                    ? `0 0 40px ${card.accent}30`
+                    : '0 0 0px transparent',
+              }}
+              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              className="rounded-2xl p-8 flex flex-col min-h-[480px] cursor-default"
+              style={{
+                backgroundColor: '#0D1424',
+                border: `1px solid rgba(255,255,255,0.08)`,
+                borderTop: `3px solid ${card.accent}`,
+              }}
+            >
+              {/* Icon badge */}
+              <div
+                className="w-11 h-11 rounded-xl flex items-center justify-center mb-5"
+                style={{ backgroundColor: card.badgeBg, color: card.accent }}
+              >
+                {card.icon}
+              </div>
+
+              <h3 className="text-lg font-semibold text-white mb-3">{card.title}</h3>
+              <p className="text-slate-400 text-sm leading-relaxed">{card.desc}</p>
+
+              {/* Code demo */}
+              <div className="flex-1 flex flex-col">{card.demo}</div>
+
+              {/* Tags */}
+              <div className="flex flex-wrap gap-2 mt-5">
+                {card.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-2.5 py-1 rounded-full text-xs text-slate-400"
+                    style={{ backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
 function HowItWorks() { return null }
 function FeatureGrid() { return null }
 function GetStarted() { return null }
